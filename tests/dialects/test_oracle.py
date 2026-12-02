@@ -1392,6 +1392,26 @@ CONNECT BY PRIOR employee_id = manager_id AND LEVEL <= 4"""
             'WITH "T" AS (SELECT 1 AS "COL") SELECT "T"."COL" AS "COL", ROWID AS "ROWID" FROM "T" "T" WHERE ROWNUM = 1',
         )
 
+        ast = self.validate_identity("SELECT USER, UID, ORA_ROWSCN FROM t")
+        self.assertIsInstance(ast.selects[0], exp.CurrentUser)
+        self.assertEqual(
+            qualify(ast, schema={"t": {"id": "INT"}}, dialect="oracle").sql(dialect="oracle"),
+            'SELECT USER AS "_COL_0", UID AS "UID", ORA_ROWSCN AS "ORA_ROWSCN" FROM "T" "T"',
+        )
+
+        ast = self.validate_identity('SELECT "USER" FROM t')
+        qualified = qualify(ast, schema={"t": {"user": "INT"}}, dialect="oracle")
+        self.assertIsNone(qualified.find(exp.Pseudocolumn))
+        self.assertEqual(
+            qualified.sql(dialect="oracle"), 'SELECT "T"."USER" AS "USER" FROM "T" "T"'
+        )
+
+        self.validate_all(
+            "SELECT USER FROM dual",
+            read={"postgres": "SELECT CURRENT_USER FROM dual"},
+            write={"oracle": "SELECT USER FROM dual", "postgres": "SELECT CURRENT_USER FROM dual"},
+        )
+
     def test_chr(self):
         self.validate_identity("SELECT CHR(187 USING NCHAR_CS)")
         self.validate_identity("SELECT CHR(187)")

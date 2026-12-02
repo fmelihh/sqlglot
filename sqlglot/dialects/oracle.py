@@ -52,7 +52,17 @@ class Oracle(Dialect):
         "FF6": "%f",  # only 6 digits are supported in python formats
     }
 
-    PSEUDOCOLUMNS = {"ROWNUM", "ROWID", "OBJECT_ID", "OBJECT_VALUE", "LEVEL"}
+    PSEUDOCOLUMNS = {
+        "ROWNUM",
+        "ROWID",
+        "OBJECT_ID",
+        "OBJECT_VALUE",
+        "LEVEL",
+        "CONNECT_BY_ISLEAF",
+        "CONNECT_BY_ISCYCLE",
+        "ORA_ROWSCN",
+        "UID",
+    }
 
     def can_quote(self, identifier: exp.Identifier, identify: str | bool = "safe") -> bool:
         # Disable quoting for pseudocolumns as it may break queries e.g
@@ -115,6 +125,7 @@ class Oracle(Dialect):
             "SUBPARTITION": TokenType.PARTITION,
             "VARCHAR2": TokenType.VARCHAR,
             "SYSTIMESTAMP": TokenType.SYSTIMESTAMP,
+            "USER": TokenType.CURRENT_USER,
         }
 
     Parser = OracleParser

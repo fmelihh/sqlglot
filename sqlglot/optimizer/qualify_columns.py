@@ -30,6 +30,9 @@ if t.TYPE_CHECKING:
 
 GROUPING_CONTAINERS = (exp.Group, exp.GroupingSets, exp.Cube, exp.Rollup, exp.Tuple, exp.Paren)
 
+# These are only pseudocolumns in hierarchical (CONNECT BY) queries
+CONNECT_BY_PSEUDOCOLUMNS = {"LEVEL", "CONNECT_BY_ISLEAF", "CONNECT_BY_ISCYCLE"}
+
 
 def qualify_columns(
     expression: E,
@@ -211,7 +214,7 @@ def _separate_pseudocolumns(scope: Scope, pseudocolumns: set[str]) -> None:
         if name not in pseudocolumns:
             continue
 
-        if name != "LEVEL" or (
+        if name not in CONNECT_BY_PSEUDOCOLUMNS or (
             isinstance(scope_expression, exp.Select) and scope_expression.args.get("connect")
         ):
             column.replace(exp.Pseudocolumn(**column.args))
